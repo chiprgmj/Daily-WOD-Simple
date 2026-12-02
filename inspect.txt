@@ -1,0 +1,191 @@
+   960	      done: dq.filter((q) => q.done).length, total: dq.length,
+   961	      minutes: dq.filter((q) => q.done).reduce((s, q) => s + q.minutes, 0),
+   962	    });
+   963	  }
+   964	  const goalTotals = goals.map((g) => ({ ...g, min: totalMinutesOf(g.id) }));
+   965	  const activeQ = todayQuests.find((q) => q.id === activeQuest);
+   966	
+   967	  if (!loaded) {
+   968	    return (
+   969	                    })()}
+   970	                  </div>
+   971	                )}
+   972	
+   973	                {!activeQ && (
+   974	                  <div className="w-full border border-[#2E3650] rounded-3xl bg-gradient-to-b from-[#1C2130] to-[#12151F] p-8 flex flex-col items-center justify-center text-center py-12">
+   975	                    <div className="text-5xl mb-4 animate-bounce">⚔️</div>
+   976	                    <h3 className="text-xl font-bold text-[#E8B44C] mb-2">대기 중인 퀘스트</h3>
+   977	                    <p className="text-sm text-[#8B93A7] max-w-sm">
+   978	                      용사여, 수련을 시작할 준비가 되셨습니까? 아래 오늘의 WOD 목록에서 원하는 퀘스트의 [시작] 버튼을 눌러 던전으로 진입하십시오.
+   979	                    </p>
+   980	                  </div>
+   981	                )}
+   982	
+   983	                {allClear && !generating && (
+   984	                  <div className="rounded-2xl p-4 text-center disp text-lg bg-[#E8B44C]18 border border-[#E8B44C] text-[#E8B44C]">
+   985	                    오늘의 WOD 올 클리어! 하루를 완벽하게 정복했다 ⚡
+   986	                  </div>
+   987	                )}
+   988	
+   989	                {/* 퀘스트 목록 Checklist */}
+   990	                <div className="flex flex-col gap-4">
+   991	                  <div className="flex items-center justify-between border-b border-[#2E3650] pb-2">
+   992	                    <h3 className="text-lg font-bold text-[#E8B44C] uppercase tracking-tighter italic">오늘의 수련 목록</h3>
+   993	                    <span className="mono text-xs text-[#8B93A7]">완료 {doneCount}/{totalCount}</span>
+   994	                  </div>
+   995	
+   996	                  {!generating && totalCount === 0 ? (
+   997	                    <div className="rounded-2xl p-8 text-center bg-[#12151F] border border-dashed border-[#2E3650]">
+   998	                      <div className="text-3xl mb-2">📜</div>
+   999	                      <div className="font-medium mb-1">아직 퀘스트가 없다</div>
+  1000	                      <div className="text-sm mb-4 text-[#8B93A7]">큰 목표를 등록하면 코치가 매일 WOD를 설계해준다</div>
+  1001	                      <button onClick={() => setTab("goals")} className="px-5 py-2 rounded-xl text-sm font-bold bg-[#E8B44C] text-[#1A1408]">
+  1002	                        목표 등록하기
+  1003	                      </button>
+  1004	                    </div>
+  1005	                  ) : (
+  1006	                    <div className="flex flex-col gap-3">
+  1007	                      {todayQuests.map((q) => {
+  1008	                        const isDone = q.done;
+  1009	                        const isActive = activeQuest === q.id;
+  1010	                        return (
+  1011	                          <div key={q.id} className="rounded-2xl p-4 transition-all relative"
+  1012	                            style={{
+  1013	                              background: "linear-gradient(145deg, #1C2130, #141824)",
+  1014	                              border: isActive ? "2px solid #E8B44C" : isDone ? "2px solid #7BC98F" : "1px solid #2E3650",
+  1015	                              boxShadow: isActive ? "0 0 15px rgba(232,180,76,0.3)" : "none",
+  1016	                              opacity: isDone ? 0.6 : 1
+  1017	                            }}>
+  1018	                            {editingId === q.id ? (
+  1019	                              /* Edit Mode */
+  1020	                              <div>
+  1021	                                <input value={editName} onChange={(e) => setEditName(e.target.value)}
+  1022	                                  className="w-full px-3 py-2 rounded-lg text-sm mb-2 bg-[#0C0F16] text-[#EDEAE0] border border-[#2E3650]" />
+  1023	                                <div className="flex items-center gap-2">
+  1024	                                  <input type="number" value={editMin} min={10} max={90} step={5} onChange={(e) => setEditMin(e.target.value)}
+  1025	                                    className="w-20 px-3 py-2 rounded-lg text-sm mono text-center bg-[#0C0F16] text-[#EDEAE0] border border-[#2E3650]" />
+  1026	                                  <span className="text-xs text-[#8B93A7]">분</span>
+  1027	                                  <div className="flex-1" />
+  1028	                                  <button onClick={saveEdit} className="px-3 py-2 rounded-lg text-xs font-bold bg-[#E8B44C] text-[#1A1408]">
+  1029	                                    저장 (-{COST.EDIT}P)
+  1030	                                  </button>
+  1031	                                  <button onClick={() => setEditingId(null)} className="px-3 py-2 rounded-lg text-xs text-[#8B93A7] border border-[#2E3650]">
+  1032	                                    취소
+  1033	                                  </button>
+  1034	                                </div>
+  1035	                              </div>
+  1036	                            ) : (
+  1037	                              /* Normal View */
+  1038	                              <div>
+  1039	                                {isDone && <div className="absolute top-2 right-4 text-[#7BC98F] font-bold text-xs">DONE</div>}
+  1040	                                <div className="flex items-center gap-4">
+  1041	                                  <div className="w-10 h-10 rounded-lg bg-[#0C0F16] border border-[#2E3650] flex items-center justify-center text-xl shrink-0">
+  1042	                                    {ACTIONS[actionOf(q)]?.icon || "⚔️"}
+  1043	                                  </div>
+  1044	                                  <div className="flex-1 min-w-0">
+  1045	                                    <div className="text-sm font-bold truncate text-[#EDEAE0]" style={{ textDecoration: isDone ? "line-through" : "none" }}>
+  1046	                                      {q.name}
+  1047	                                    </div>
+  1048	                                    <div className="text-[10px] text-[#8B93A7] mono mt-1">
+  1049	                                      {ACTIONS[actionOf(q)]?.label || "수련"} · {goalNameOf(q.goalId)} · {q.minutes} MIN · +{q.minutes} XP · +{REWARD.QUEST}P
+  1050	                                    </div>
+  1051	                                  </div>
+  1052	                                  {!isDone && (
+  1053	                                    <div className="flex gap-2 shrink-0">
+  1054	                                      <button onClick={() => startTimer(q)} disabled={activeQuest !== null}
+  1055	                                        className="px-3 py-2 rounded-xl text-xs font-bold transition-all border"
+  1056	                                        style={{
+  1057	                                          background: isActive ? "#E8B44C" : "#1C2130",
+  1058	                                          color: isActive ? "#1A1408" : "#E8B44C",
+  1059	                                          borderColor: isActive ? "#E8B44C" : "#2E3650"
+  1060	                                        }}>
+  1061	                                        {isActive ? "수련 중" : "▶ 시작"}
+  1062	                                      </button>
+  1063	                                      <button onClick={() => completeQuest(q.id)}
+  1064	                                        className="px-3 py-2 rounded-xl text-xs font-bold bg-[#7BC98F] text-[#0E1A12] hover:brightness-110 transition-all">
+  1065	                                        완료
+  1066	                                      </button>
+  1067	                                    </div>
+  1068	                                  )}
+  1069	                                </div>
+  1070	                                {q.reason && <div className="text-xs mt-3 pt-3 border-t border-[#2E3650] text-[#8B93A7] italic">"왜?: {q.reason}"</div>}
+  1071	                                {!isDone && (
+  1072	                                  <div className="flex gap-3 mt-2 pl-14">
+  1073	                                    <button onClick={() => startEdit(q)} className="text-xs text-[#6FA8DC] hover:underline bg-none border-none p-0">
+  1074	                                      변경 (-{COST.EDIT}P)
+  1075	                                    </button>
+  1076	                                    <button onClick={() => deleteQuest(q.id)} className="text-xs text-[#E07A6B] hover:underline bg-none border-none p-0">
+  1077	                                      삭제 (-{COST.DELETE}P)
+  1078	                                    </button>
+  1079	                                  </div>
+  1080	                                )}
+  1081	                              </div>
+  1082	                            )}
+  1083	                          </div>
+  1084	                        );
+  1085	                      })}
+  1086	
+  1087	                      {/* 퀘스트 추가 & WOD 재생성 */}
+  1088	                      {showAdd ? (
+  1089	                        <div className="rounded-2xl p-4 border border-dashed border-[#6FA8DC] bg-[#12151F] mt-4">
+  1090	                          <input value={addName} onChange={(e) => setAddName(e.target.value)} placeholder="퀘스트 이름 (구체적 행동으로)"
+  1091	                            className="w-full px-3 py-2 rounded-lg text-sm mb-2 bg-[#0C0F16] text-[#EDEAE0] border border-[#2E3650]" />
+  1092	                          <div className="flex items-center gap-2">
+  1093	                            <select value={addGoalId} onChange={(e) => setAddGoalId(e.target.value)}
+  1094	                              className="flex-1 px-3 py-2 rounded-lg text-sm bg-[#0C0F16] text-[#EDEAE0] border border-[#2E3650]">
+  1095	                              <option value="">목표 선택</option>
+  1096	                              {goals.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
+  1097	                            </select>
+  1098	                            <input type="number" value={addMin} min={10} max={90} step={5} onChange={(e) => setAddMin(e.target.value)}
+  1099	                              className="w-20 px-3 py-2 rounded-lg text-sm mono text-center bg-[#0C0F16] text-[#EDEAE0] border border-[#2E3650]" />
+  1100	                            <span className="text-xs text-[#8B93A7]">분</span>
+  1101	                          </div>
+  1102	                          <div className="flex gap-2 mt-3">
+  1103	                            <button onClick={addQuest} className="flex-1 py-2 rounded-lg text-xs font-bold bg-[#6FA8DC] text-[#0A1420]">
+  1104	                              추가하기 ({(todayEntry?.freeAdds && todayEntry.freeAdds > 0) ? '0P - 무료' : `-${COST.ADD}P`})
+  1105	                            </button>
+  1106	                            <button onClick={() => setShowAdd(false)} className="px-4 py-2 rounded-lg text-xs text-[#8B93A7] border border-[#2E3650]">
+  1107	                              취소
+  1108	                            </button>
+  1109	                          </div>
+  1110	                        </div>
+  1111	                      ) : (
+  1112	                        !generating && totalCount > 0 && (
+  1113	                          <div className="flex flex-col sm:flex-row gap-3 mt-2">
+  1114	                            <button onClick={() => { setShowAdd(true); setAddGoalId(goals[0]?.id || ""); }}
+  1115	                              className="flex-1 py-3.5 rounded-xl text-xs font-bold border border-[#2E3650] text-[#6FA8DC] hover:bg-[#1C2130] transition-colors relative">
+  1116	                              {(todayEntry?.freeAdds && todayEntry.freeAdds > 0) && (
+  1117	                                <span className="absolute -top-2 -right-2 bg-[#E07A6B] text-white text-[10px] px-2 py-0.5 rounded-full font-bold animate-pulse">
+  1118	                                  FREE (+{todayEntry.freeAdds})
+  1119	                                </span>
+  1120	                              )}
+  1121	                              + 퀘스트 추가 ({(todayEntry?.freeAdds && todayEntry.freeAdds > 0) ? '0P' : `-${COST.ADD}P`})
+  1122	                            </button>
+  1123	                            <button onClick={regenWOD}
+  1124	                              className="flex-1 py-3.5 rounded-xl text-xs font-bold border border-[#2E3650] text-[#8B93A7] hover:bg-[#1C2130] transition-colors">
+  1125	                              🔄 WOD 재생성 (-{COST.REGEN}P)
+  1126	                            </button>
+  1127	                          </div>
+  1128	                        )
+  1129	                      )}
+  1130	                    </div>
+  1131	                  )}
+  1132	                </div>
+  1133	              </div>
+  1134	  );
+  1135	      <div style={{ background: C.bg, color: C.sub }} className="min-h-screen flex items-center justify-center">
+  1136	        불러오는 중…
+  1137	      </div>
+  1138	    );
+  1139	  }
+  1140	
+  1141	
+  1142	  const renderTodayWOD = () => (
+  1143	              <div className="flex flex-col gap-6 w-full">
+  1144	                {/* WOD 설계 중 로딩 */}
+  1145	                {generating && (
+  1146	                  <div className="rounded-2xl p-8 text-center bg-[#12151F] border border-[#2E3650]">
+  1147	                    <div className="inline-block rounded-full mb-3" style={{ width: 32, height: 32, border: `3px solid #2E3650`, borderTopColor: C.gold, animation: "spin 0.9s linear infinite" }} />
+  1148	                    <div className="disp text-lg text-[#E8B44C]">코치가 오늘의 WOD를 설계하는 중…</div>
+  1149	                    <div className="text-xs mt-1 text-[#8B93A7]">목표 기한과 최근 수행 기록을 분석하고 있다</div>
+  1150	                  </div>

@@ -1,0 +1,25 @@
+{
+  "project_id": "semiotic-coil-0dpgw",
+  "firestore": {
+    "collections": {
+      "user_data": {
+        "rules": {
+          "read": "request.auth.uid == id",
+          "write": "request.auth.uid == id"
+        },
+        "description": "User specific application data (goals, days, items, xp, etc)",
+        "fields": {
+          "goals": "array",
+          "history": "array",
+          "days": "map",
+          "items": "map",
+          "xp": "number",
+          "points": "number",
+          "streak": "number",
+          "lastLogin": "string",
+          "updatedAt": "timestamp"
+        }
+      }
+    }
+  }
+}

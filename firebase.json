@@ -1,0 +1,8 @@
+{
+  "firestore": [
+    {
+      "database": "ai-studio-dailyquestwod-5a7c1dfe-0328-445d-a245-16fb4391de17",
+      "rules": "firestore.rules"
+    }
+  ]
+}

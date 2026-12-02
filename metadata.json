@@ -1,0 +1,8 @@
+{
+  "name": "Daily Quest WOD",
+  "description": "AI 코치가 사용자의 목표를 일일 실천 과제(WOD)로 스마트하게 분해하여 계획적 성장을 돕는 데일리 플래너",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
